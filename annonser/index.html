@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>STOPP! – annonserna</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap">
+<style>
+  /* STOPP! – the campaign's ads, played live by the games themselves (the same pages the films are rendered from), the user,
+     2026-12-03: "add the real animations to the public demo", "9:16 versions", "make it so i can navigate through the games and format".
+     Choose the game, the case and the format; ← and → step through every ad in the deck's order. Static: spel/ holds the three games'
+     builds (scripts/annonser.sh), filmer.json the active cases. */
+  :root { --bg: #16282f; --panel: #1f3740; --line: #3c5862; --text: #fff; --soft: #b9ced3; --yellow: #ffc000; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: "Open Sans", system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; height: 100dvh; }
+  header { padding: 14px 16px 6px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+  h1 { margin: 0; font-size: 20px; font-weight: 800; }
+  .now { font-size: 15px; font-weight: 700; color: var(--soft); }
+  .now b { color: var(--yellow); }
+  .now .nr { font-weight: 400; }
+  nav { padding: 6px 16px 10px; display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; }
+  .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .group > span { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--soft); margin-right: 2px; }
+  button { font: inherit; font-size: 14px; font-weight: 600; color: var(--text); background: var(--panel); border: 1px solid var(--line);
+    border-radius: 999px; padding: 6px 13px; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--soft); }
+  button[aria-pressed="true"] { background: var(--yellow); border-color: var(--yellow); color: #16282f; }
+  button:disabled { opacity: .35; cursor: default; }
+  button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+  .steg button { min-width: 40px; }
+  main { flex: 1; min-height: 160px; padding: 8px 16px 16px; display: grid; place-items: center; }
+  .stage { width: 100%; height: 100%; container-type: size; display: grid; place-items: center; }
+  /* the ad as large as the space allows, in its format (--ar: width / height) */
+  .frame { width: min(100cqw, 100cqh * var(--ar)); aspect-ratio: var(--ar); border: 1px solid rgba(185, 206, 211, .5); background: #24505c; }
+  iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .hint { font-size: 12px; color: var(--soft); margin: 0; padding: 0 16px 14px; text-align: center; }
+</style>
+</head>
+<body>
+<header><h1>STOPP! – annonserna</h1><div class="now" id="now" aria-live="polite"></div></header>
+<nav aria-label="Välj annons">
+  <div class="group" id="spel"><span>Spel</span></div>
+  <div class="group" id="fall"><span>Fall</span></div>
+  <div class="group" id="format"><span>Format</span></div>
+  <div class="group steg"><button id="prev" aria-label="Föregående annons">←</button><button id="next" aria-label="Nästa annons">→</button><button id="igen">Spela igen</button></div>
+</nav>
+<main><div class="stage"><div class="frame" id="frame"><iframe id="ad" title="Annonsen"></iframe></div></div></main>
+<p class="hint">← och → går igenom alla annonser. Spelet spelar annonsen här i webbläsaren, på samma sätt som när filmerna renderas.</p>
+<script type="module">
+const SPEL = [["slot", "Slotmaskin", "spel/slot/fall/index.html"], ["hjul", "Lyckohjul", "spel/hjul/index.html"], ["memory", "Memory", "spel/memory/index.html"]];
+const FORMAT = [["9x16", "9:16", 9 / 16], ["4x5", "4:5", 4 / 5], ["1x1", "1:1", 1]];
+const FALL = await (await fetch("filmer.json")).json();   // [{ id, rang, omrade, spel }] in rang order
+// every ad in the deck's order: case, then format, then game (slot machine, wheel, memory)
+const ALLA = FALL.flatMap((c) => FORMAT.flatMap(([f]) => SPEL.filter(([g]) => c.spel.includes(g)).map(([g]) => ({ g, id: c.id, f }))));
+const q = new URLSearchParams(location.search);
+let cur = ALLA.find((a) => a.g === q.get("spel") && a.id === q.get("fall") && a.f === q.get("format"))
+  ?? ALLA.find((a) => a.f === (q.get("format") ?? "9x16") && (!q.get("spel") || a.g === q.get("spel"))) ?? ALLA[0];
+let n = 0;
+const $ = (id) => document.getElementById(id);
+const fallOf = (id) => FALL.find((c) => c.id === id);
+const knapp = (parent, label, pick) => { const b = document.createElement("button"); b.textContent = label; b.addEventListener("click", pick); parent.append(b); return b; };
+const spelKnappar = SPEL.map(([g, namn]) => [g, knapp($("spel"), namn, () => go({ ...cur, g, id: fallOf(cur.id).spel.includes(g) ? cur.id : FALL.find((c) => c.spel.includes(g)).id }))]);
+const fallKnappar = FALL.map((c) => [c.id, knapp($("fall"), `${c.rang} · ${c.omrade}`, () => go({ ...cur, id: c.id, g: c.spel.includes(cur.g) ? cur.g : SPEL.find(([g]) => c.spel.includes(g))[0] }))]);
+const formatKnappar = FORMAT.map(([f, namn]) => [f, knapp($("format"), namn, () => go({ ...cur, f }))]);
+const index = () => ALLA.findIndex((a) => a.g === cur.g && a.id === cur.id && a.f === cur.f);
+function go(next) { cur = next; show(); }
+function show() {
+  const c = fallOf(cur.id), [, namn, sida] = SPEL.find(([g]) => g === cur.g), fmt = FORMAT.find(([f]) => f === cur.f)[1];
+  for (const [g, b] of spelKnappar) b.setAttribute("aria-pressed", g === cur.g);
+  for (const [id, b] of fallKnappar) { b.setAttribute("aria-pressed", id === cur.id); b.disabled = !fallOf(id).spel.includes(cur.g); }
+  for (const [f, b] of formatKnappar) b.setAttribute("aria-pressed", f === cur.f);
+  $("now").innerHTML = `Fall ${c.rang} · ${c.omrade} / <b>${namn}</b> &nbsp;${fmt} &nbsp;<span class="nr">${index() + 1} av ${ALLA.length}</span>`;
+  history.replaceState(null, "", `?spel=${cur.g}&fall=${cur.id}&format=${cur.f}`);
+  $("frame").style.setProperty("--ar", FORMAT.find(([f]) => f === cur.f)[2]);
+  $("ad").src = `${sida}?v2=1&format=${cur.f}&fall=${cur.id}&embed=1&n=${++n}`;
+}
+const step = (d) => go(ALLA[(index() + d + ALLA.length) % ALLA.length]);
+$("prev").addEventListener("click", () => step(-1));
+$("next").addEventListener("click", () => step(1));
+$("igen").addEventListener("click", show);
+addEventListener("keydown", (e) => { if (e.key === "ArrowRight") step(1); else if (e.key === "ArrowLeft") step(-1); });
+show();
+</script>
+</body>
+</html>

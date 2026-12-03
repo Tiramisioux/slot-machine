@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="sv" data-scheme="orange-green">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Storyboard frames (stopp-fall/remote/freeze.js): with ?t=<ms> the page is frozen at that moment of the round. -->
+    <script>if (/[?&]t=\d/.test(location.search)) document.write('<script src="http://' + location.hostname + ':5190/freeze.js"><\/script>');</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Start-up must not depend on the module graph, rAF or visibility (the feed's iframes are cross-origin, lazy, often off-screen and get
+         their src replaced while loading): this classic script runs first and sets what the first frame needs (embed, format, skin, the aspect
+         ratio), so even a document whose modules are aborted or stalled shows the ad layout and never the dev UI. A watchdog reloads the
+         frame (at most 3 times) if main.js has not started within 3 s. main.js sets window.__memoryStarted. -->
+    <script>
+      (function () {
+        var q = new URLSearchParams(location.search), h = document.documentElement;
+        if (q.get("embed") === "1") h.setAttribute("data-embed", "");
+        var AR = { "9x16": 1080 / 1920, "4x5": 0.8, "1x1": 1, "3x2": 1.5 }, f = q.get("format");
+        f = AR[f] ? f : "4x5";
+        h.setAttribute("data-format", f);
+        h.style.setProperty("--ar", AR[f]);
+        var skin = q.get("skin");   // SK-stil is the default since 2026-10-22; ?skin=0 or ?skin=stopp gives the STOPP style (main.js reads the same rule)
+        if (skin !== "0" && skin !== "stopp") h.setAttribute("data-skin", "sk");
+        // version 2 (?v2=1, the ad formats only): the petrol ground from the very first paint (main.js sets the same attributes)
+        if (q.get("v2") === "1" && f !== "3x2") {
+          h.setAttribute("data-v2", "");
+          var g = q.get("grund");
+          h.setAttribute("data-grund", g === "djup" || g === "plommon" ? g : "petrol");
+          if (q.get("ljus") !== "0") h.setAttribute("data-ljus", "");
+        }
+        // not under the freeze harness (?t=): its virtual clock runs this timer at once, before main.js has started
+        if (!q.has("t")) setTimeout(function () {
+          if (window.__memoryStarted) { try { sessionStorage.removeItem("memory-retry"); } catch (e) {} return; }
+          var n = 0;
+          try { n = +(sessionStorage.getItem("memory-retry") || 0); } catch (e) {}
+          if (n >= 3) return;
+          try { sessionStorage.setItem("memory-retry", String(n + 1)); } catch (e) {}
+          location.reload();
+        }, 3000);
+      })();
+    </script>
+    <title>Ftalater i barnvaror – memory</title>
+    <script type="module" crossorigin src="./assets/index-BQU2tj0l.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CTlLLd8p.css">
+  </head>
+  <body>
+    <nav class="case-bar" aria-label="Välj spel och fall">
+      <select id="game-select" aria-label="Spel"></select>
+      <label for="case-select">Fall</label>
+      <select id="case-select"></select>
+      <button id="case-random" type="button">Slumpa</button>
+      <button id="case-play" type="button">Spela</button>
+      <button id="controls-toggle" type="button" aria-expanded="false" aria-controls="controls">Kontroller</button>
+      <div id="controls" class="controls">
+        <div id="format-switch" class="format-switch" role="radiogroup" aria-label="Format"></div>
+        <label class="switch"><input type="checkbox" id="opt-safe" role="switch" /> Säker zon</label>
+        <label class="switch"><input type="checkbox" id="opt-mobil" role="switch" /> Mobil</label>
+        <label class="switch"><input type="checkbox" id="opt-varning" role="switch" /> Varning</label>
+        <label class="switch"><input type="checkbox" id="opt-rubrik" role="switch" /> Rubrik</label>
+        <label class="switch"><input type="checkbox" id="opt-eurad" role="switch" /> EU-rad</label>
+        <label class="switch"><input type="checkbox" id="opt-linjer" role="switch" /> Linjer</label>
+        <label class="switch"><input type="checkbox" id="opt-upp" role="switch" /> Skicka upp</label>
+        <label class="switch"><input type="checkbox" id="opt-tona" role="switch" /> Dämpa</label>
+        <label class="switch"><input type="checkbox" id="opt-konfetti" role="switch" /> Konfetti</label>
+        <label class="switch"><input type="checkbox" id="opt-studs" role="switch" /> Studs</label>
+        <label class="switch"><input type="checkbox" id="opt-fyll" role="switch" /> Fyll ytan</label>
+        <label class="switch"><input type="checkbox" id="opt-fotnot" role="switch" /> Fotnot</label>
+        <label class="switch"><input type="checkbox" id="opt-slut" role="switch" /> Slutsida</label>
+        <label class="switch"><input type="checkbox" id="opt-slogan" role="switch" /> Slogan först</label>
+        <label class="switch"><input type="checkbox" id="opt-v2" role="switch" /> Version 2</label>
+        <label class="grund-val">Bakgrund
+          <select id="opt-grund" aria-label="Bakgrund (version 2)">
+            <option value="petrol">Petrol</option>
+            <option value="djup">Djup petrol</option>
+            <option value="plommon">Plommon</option>
+          </select>
+        </label>
+        <label class="switch"><input type="checkbox" id="opt-ljus" role="switch" /> Ljusare objekt</label>
+        <label class="switch"><input type="checkbox" id="opt-skin" role="switch" /> SK-stil</label>
+        <label class="switch"><input type="checkbox" id="opt-gra" role="switch" /> Gråskala</label>
+        <label class="switch"><input type="checkbox" id="opt-inv" role="switch" /> Invertera</label>
+        <label class="switch"><input type="checkbox" id="opt-lager" role="switch" /> Lager</label>
+        <label class="switch"><input type="checkbox" id="opt-textur" role="switch" /> Textur</label>
+      </div>
+    </nav>
+
+    <main class="stage">
+      <div class="phone"><div class="phone-screen">
+      <div class="board-wrap">
+        <!-- Version 2 (?v2=1): the campaign slogan in the picture from the first frame; it glides up and out with the game (main.js loadV2, showInfo). -->
+        <div class="v2-slogan" hidden></div>
+        <!-- The game and the result plate: one unit, which glides up and out of the frame in beat 3 (GAMES-CONTRACT §11). -->
+        <div class="ad-top">
+          <svg id="board" viewBox="0 0 1200 800" role="img" aria-label="Memory med kort om ftalater i barnvaror"></svg>
+          <section id="result" class="result" aria-live="polite" hidden>
+            <span class="result-label">Jackpott</span>
+            <span class="result-counts"><span class="result-num"></span><span class="result-gv">gånger över gränsvärdet</span></span>
+            <p class="result-mot" hidden></p>
+            <p class="result-eu"></p>
+          </section>
+        </div>
+        <!-- The stage: the usable area. The info text fills it from the top; the footer zone is reserved and empty. -->
+        <div class="ad-stage">
+          <section id="reveal" class="reveal" aria-live="polite" hidden>
+            <h2 class="reveal-kemikalie"><span class="namn"></span> <span class="formel"></span></h2>
+            <p class="reveal-loptext"></p>
+            <p class="reveal-eurad"></p>
+            <p class="reveal-jamforelse" hidden></p>
+            <p class="reveal-slogan" hidden></p>
+            <p class="reveal-kalla"><span class="kalla-text"></span> <em class="kalla-src"></em> <a class="kalla-lank"></a></p>
+          </section>
+          <!-- The third slide (GAMES-CONTRACT §13): heading and text on the ground, written after the information has glided out. -->
+          <section id="slut" class="ad-slut" aria-live="polite" hidden>
+            <div class="slut-copy">
+              <h2 class="slut-rubrik"></h2>
+              <p class="slut-text"></p>
+              <span class="slut-knapp" hidden></span>
+            </div>
+          </section>
+          <!-- "Slogan först" (?slogan=1): the campaign slogan (the third slide's heading) written out before the round; it glides up and out
+               as the game glides in (main.js playIntro). -->
+          <div class="ad-intro" hidden><h2 class="intro-rubrik"></h2></div>
+          <div class="ad-footer">
+            <span aria-hidden="true">Text/logotyp</span>
+          </div>
+        </div>
+        <!-- The third slide's product tiles: the game's own face-up cards, four pictograms (main.js buildBrickor / placeBrickor), placed from the frame
+             (in 9x16 as the template: the lower part of the frame, into the bottom safe zone); they turn up when the text has been written. -->
+        <div class="slut-brickor" aria-hidden="true" hidden><div class="brickor-grupp"></div></div>
+        <div class="safe-zone" aria-hidden="true"><i class="sz-top"></i><i class="sz-bottom"></i><i class="sz-left"></i><i class="sz-right"></i></div>
+      </div>
+      </div></div>
+
+    </main>
+  </body>
+</html>

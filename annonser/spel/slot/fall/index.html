@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="sv" data-scheme="orange-green">
+  <head>
+    <!-- Storyboard frames (stopp-fall/remote/freeze.js): with ?t=<ms> the page is frozen at that moment of the round. -->
+    <script>if (/[?&]t=\d/.test(location.search)) document.write('<script src="http://' + location.hostname + ':5190/freeze.js"><\/script>');</script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Kadmium i smycken – slotmaskin</title>
+    <script type="module" crossorigin src="../assets/fall-Cdt_tzRE.js"></script>
+    <link rel="stylesheet" crossorigin href="../assets/fall-DIfy6xRZ.css">
+  </head>
+  <body class="demo-page fall-page">
+    <!-- Case page: the same machine as the demo, driven by the case database instead of the
+         pointer (src/fall.js). Options come from the URL: ?fall=<id|slump> &scheme= &flip=1
+         &format=9x16|4x5|1x1 &safe=1 &mobil=1 &korta=0 (tall reels; short is the default) &skin=0 (the STOPP style; SK-stil is the default) &gra=1 &inv=1 &embed=1 (the frame only, plays by itself) -->
+    <main class="stage-panel">
+      <nav class="case-bar" aria-label="Välj spel och fall">
+        <select id="game-select" aria-label="Spel"></select>
+        <label for="case-select">Fall</label>
+        <select id="case-select"></select>
+        <button id="case-random" type="button">Slumpa</button>
+        <button id="case-play" type="button">Snurra</button>
+        <button id="controls-toggle" type="button" aria-expanded="false" aria-controls="controls">Kontroller</button>
+        <div id="controls" class="controls">
+        <div class="format-switch" role="radiogroup" aria-label="Format">
+          <button type="button" role="radio" aria-checked="false" data-format="9x16">9:16</button>
+          <button type="button" role="radio" aria-checked="false" data-format="4x5">4:5</button>
+          <button type="button" role="radio" aria-checked="false" data-format="1x1">1:1</button>
+        </div>
+        <label class="case-switch" for="opt-safe"><input type="checkbox" id="opt-safe" role="switch" /> Säker zon</label>
+        <label class="case-switch" for="opt-short"><input type="checkbox" id="opt-short" role="switch" /> Korta hjul</label>
+        <label class="case-switch" for="opt-lines"><input type="checkbox" id="opt-lines" role="switch" /> Linjer</label>
+        <label class="case-switch" for="opt-head"><input type="checkbox" id="opt-head" role="switch" /> Rubrik</label>
+        <label class="case-switch" for="opt-fotnot"><input type="checkbox" id="opt-fotnot" role="switch" /> Fotnot</label>
+        <label class="case-switch" for="opt-upp"><input type="checkbox" id="opt-upp" role="switch" /> Skicka upp</label>
+        <label class="case-switch" for="opt-slut"><input type="checkbox" id="opt-slut" role="switch" /> Slutsida</label>
+        <label class="case-switch" for="opt-slogan"><input type="checkbox" id="opt-slogan" role="switch" /> Slogan först</label>
+        <label class="case-switch" for="opt-fade"><input type="checkbox" id="opt-fade" role="switch" /> Dämpa</label>
+        <label class="case-switch" for="opt-eurad"><input type="checkbox" id="opt-eurad" role="switch" /> EU-rad</label>
+        <label class="case-switch" for="opt-studs"><input type="checkbox" id="opt-studs" role="switch" /> Studs</label>
+        <label class="case-switch" for="opt-konfetti"><input type="checkbox" id="opt-konfetti" role="switch" /> Konfetti</label>
+        <label class="case-switch" for="opt-v2"><input type="checkbox" id="opt-v2" role="switch" /> Version 2</label>
+        <label class="case-switch" for="opt-grund">Bakgrund
+          <select id="opt-grund"><option value="petrol">Petrol</option><option value="djup">Djup petrol</option><option value="plommon">Plommon</option></select></label>
+        <label class="case-switch" for="opt-ljus"><input type="checkbox" id="opt-ljus" role="switch" /> Ljusare objekt</label>
+        <label class="case-switch" for="opt-mobil"><input type="checkbox" id="opt-mobil" role="switch" /> Mobil</label>
+        <label class="case-switch" for="opt-skin"><input type="checkbox" id="opt-skin" role="switch" /> SK-stil</label>
+        <label class="case-switch" for="opt-gra"><input type="checkbox" id="opt-gra" role="switch" /> Gråskala</label>
+        <label class="case-switch" for="opt-inv"><input type="checkbox" id="opt-inv" role="switch" /> Invertera</label>
+        <label class="case-switch" for="opt-lager"><input type="checkbox" id="opt-lager" role="switch" /> Lager</label>
+        <label class="case-switch" for="opt-textur"><input type="checkbox" id="opt-textur" role="switch" /> Textur</label>
+        </div>
+      </nav>
+      <!-- .ad-frame: in the Facebook-ad formats (4x5, 1x1, 9x16) everything a viewer watches during a
+           round lives in this one frame, sized in container units (src/style.css "fall page").
+           With ?format=3x2 it is display: contents, so the page is laid out as before. -->
+      <div class="phone"><div class="phone-screen">
+      <div class="ad-frame">
+        <!-- .v2-slogan: version 2 (?v2=1): the campaign slogan above the game from the first frame (src/fall.js playV2). -->
+        <div class="v2-slogan" hidden></div>
+        <div class="slut-reels" aria-hidden="true"></div>
+        <span class="slut-knapp" hidden></span>
+        <div class="ad-body">
+          <!-- .ad-stage is the usable area (in 9:16 the safe rectangle). At the end of a round it holds three
+               zones: the machine with its jackpot plate (.ad-top, moved up), the case text (.ad-lower) and
+               .ad-footer, a reserved empty block for campaign text and logos. -->
+          <div class="ad-stage">
+            <div class="ad-top">
+              <svg id="machine" viewBox="0 0 920 600" tabindex="0" role="img"
+                   aria-label="Spelautomat med tre hjul. Välj ett fall och tryck på Snurra: hjulen stannar på det utfall fallet ger."></svg>
+              <div class="ad-plate">
+                <p id="stake" class="stake" hidden></p>
+                <section id="payout" class="payout" aria-live="polite" hidden>
+                  <p class="payout-label"></p>
+                  <div class="payout-counts">
+                    <p class="payout-count"></p>
+                    <p class="payout-count2" hidden></p>
+                  </div>
+                  <p class="payout-gv" aria-hidden="true">gånger över gränsvärdet</p>
+                  <p class="payout-mot" hidden></p>
+                  <p class="payout-eu"></p>
+                  <p class="payout-text"></p>
+                </section>
+              </div>
+            </div>
+            <div class="ad-lower">
+              <section id="reveal" class="reveal" aria-live="polite" hidden>
+                <span class="reveal-bild" aria-hidden="true"></span>
+                <h2 class="reveal-kemikalie"><span class="namn"></span> <span class="formel"></span></h2>
+                <p class="reveal-loptext"></p>
+                <p class="reveal-eurad"></p>
+                <p class="reveal-jamforelse" hidden></p>
+                <p class="reveal-slogan" hidden></p>
+                <p class="reveal-kalla"><span class="kalla-fall"></span> <span class="kalla-text"></span> <a class="kalla-src"></a></p>
+              </section>
+            </div>
+            <!-- .ad-slut: the third slide (GAMES-CONTRACT §13), written after the information has glided out; its own element. -->
+            <div class="ad-slut" hidden>
+              <h2 class="slut-rubrik"></h2>
+              <p class="slut-text"></p>
+            </div>
+            <!-- .ad-intro: "Slogan först" (?slogan=1): the campaign slogan (the third slide's heading) written out before the round;
+                 it glides up and out as the machine glides in (fall.js playIntro). -->
+            <div class="ad-intro" hidden><h2 class="intro-rubrik"></h2></div>
+            <!-- .ad-footer: the reserved text/logo zone, empty (no STOPP button any more, GAMES-CONTRACT §9). -->
+            <div class="ad-footer"></div>
+          </div>
+        </div>
+      </div>
+      </div></div>
+      <div id="slot-tip" class="slot-tip" role="tooltip" hidden></div>
+      <div id="auto-tips" class="auto-tips" aria-live="polite"></div>
+      <p id="payline-status" class="visually-hidden" aria-live="polite"></p>
+    </main>
+  </body>
+</html>

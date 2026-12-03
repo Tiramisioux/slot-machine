@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="sv" data-scheme="orange-green">
+  <head>
+    <!-- Storyboard frames (stopp-fall/remote/freeze.js): with ?t=<ms> the page is frozen at that moment of the round. -->
+    <script>if (/[?&]t=\d/.test(location.search)) document.write('<script src="http://' + location.hostname + ':5190/freeze.js"><\/script>');</script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Lyckohjul – STOPP</title>
+    <script type="module" crossorigin src="./assets/index-CdPZ_y4o.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Bo98DCYz.css">
+  </head>
+  <body>
+    <main class="stage">
+      <nav class="case-bar" aria-label="Välj spel och fall">
+        <select id="game-select" aria-label="Spel"></select>
+        <label for="case-select">Fall</label>
+        <select id="case-select"></select>
+        <button id="case-random" type="button">Slumpa</button>
+        <button id="case-play" type="button">Snurra hjulet</button>
+        <button id="controls-toggle" type="button" aria-expanded="false" aria-controls="controls">Kontroller</button>
+        <div id="controls" class="controls">
+          <div class="format-switch" role="radiogroup" aria-label="Format">
+            <button type="button" role="radio" aria-checked="false" data-format="9x16">9:16</button>
+            <button type="button" role="radio" aria-checked="false" data-format="4x5">4:5</button>
+            <button type="button" role="radio" aria-checked="false" data-format="1x1">1:1</button>
+          </div>
+          <label class="switch"><input type="checkbox" id="opt-safe" role="switch" /> Säker zon</label>
+          <label class="switch"><input type="checkbox" id="opt-rubrik" role="switch" /> Rubrik</label>
+          <label class="switch"><input type="checkbox" id="opt-eurad" role="switch" /> EU-rad</label>
+          <label class="switch"><input type="checkbox" id="opt-linjer" role="switch" /> Linjer</label>
+          <label class="switch"><input type="checkbox" id="opt-tona" role="switch" /> Dämpa</label>
+          <label class="switch"><input type="checkbox" id="opt-upp" role="switch" /> Skicka upp</label>
+          <label class="switch"><input type="checkbox" id="opt-konfetti" role="switch" /> Konfetti</label>
+          <label class="switch"><input type="checkbox" id="opt-studs" role="switch" /> Studs</label>
+          <label class="switch"><input type="checkbox" id="opt-byt" role="switch" /> Byt plats på hjulen</label>
+          <label class="switch"><input type="checkbox" id="opt-fyll" role="switch" /> Fyll ytan</label>
+          <label class="switch"><input type="checkbox" id="opt-fotnot" role="switch" /> Fotnot</label>
+          <label class="switch"><input type="checkbox" id="opt-slut" role="switch" /> Slutsida</label>
+          <label class="switch"><input type="checkbox" id="opt-slogan" role="switch" /> Slogan först</label>
+          <label class="switch"><input type="checkbox" id="opt-v2" role="switch" /> Version 2</label>
+          <label class="switch">Bakgrund
+            <select id="opt-grund" aria-label="Bakgrund">
+              <option value="petrol">Petrol</option>
+              <option value="djup">Djup petrol</option>
+              <option value="plommon">Plommon</option>
+            </select>
+          </label>
+          <label class="switch"><input type="checkbox" id="opt-ljus" role="switch" /> Ljusare objekt</label>
+          <label class="switch"><input type="checkbox" id="opt-mobil" role="switch" /> Mobil</label>
+          <label class="switch"><input type="checkbox" id="opt-skin" role="switch" /> SK-stil</label>
+          <label class="switch"><input type="checkbox" id="opt-gra" role="switch" /> Gråskala</label>
+          <label class="switch"><input type="checkbox" id="opt-inv" role="switch" /> Invertera</label>
+          <label class="switch"><input type="checkbox" id="opt-lager" role="switch" /> Lager</label>
+          <label class="switch"><input type="checkbox" id="opt-textur" role="switch" /> Textur</label>
+        </div>
+      </nav>
+      <div class="phone"><div class="phone-screen">
+      <div id="ad-frame" class="ad-frame">
+      <!-- Version 2 (?v2=1): the campaign slogan (the third slide's heading, verbatim) in the first frame, over the game; it glides out with it. -->
+      <div class="v2-slogan" hidden></div>
+      <p id="question" class="question"><span class="question-bild" aria-hidden="true"></span><span class="question-text"></span></p>
+      <div class="ad-top">
+        <div class="ad-wheel">
+          <svg id="wheel" viewBox="0 0 1200 800" role="img" aria-label="Lyckohjul"></svg>
+        </div>
+        <div id="outcome" class="outcome">
+          <p id="result" class="result" aria-live="polite"></p>
+          <p id="notis" class="notis" hidden></p>
+        </div>
+      </div>
+      <div id="ad-text" class="ad-text">
+        <section id="reveal" class="reveal" aria-live="polite" hidden>
+          <span class="reveal-bild" aria-hidden="true"></span>
+          <h2 class="reveal-kemikalie"><span class="namn"></span> <span class="formel"></span></h2>
+          <p class="reveal-loptext"></p>
+          <p class="reveal-eurad"></p>
+          <p class="reveal-jamforelse" hidden></p>
+          <p class="reveal-kalla"><span class="kalla-text"></span> <span class="kalla-src"></span> <a class="kalla-lank" target="_blank" rel="noopener" hidden></a></p>
+        </section>
+      </div>
+      <div id="ad-slut" class="ad-slut" aria-live="polite" hidden>
+        <h2 class="slut-rubrik"></h2>
+        <p class="slut-text"></p>
+        <span class="slut-knapp" hidden></span>
+        <div class="slut-art-space" aria-hidden="true"></div>
+      </div>
+      <div class="slut-art" aria-hidden="true" hidden></div>
+      <!-- "Slogan först" (?slogan=1): the campaign slogan (the third slide's heading) written out before the spin; it glides up and out as the
+           wheel glides in (main.js playIntro). -->
+      <div class="ad-intro" hidden><h2 class="intro-rubrik"></h2></div>
+      <div class="ad-footer" aria-hidden="true"></div>
+      </div>
+      </div></div>
+    </main>
+  </body>
+</html>

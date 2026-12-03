@@ -1,0 +1,38 @@
+[
+ {
+  "id": "6",
+  "rang": 1,
+  "omrade": "Leksaker",
+  "spel": [
+   "memory",
+   "hjul"
+  ]
+ },
+ {
+  "id": "2",
+  "rang": 2,
+  "omrade": "Smycken",
+  "spel": [
+   "slot",
+   "hjul"
+  ]
+ },
+ {
+  "id": "12",
+  "rang": 3,
+  "omrade": "Elektronik",
+  "spel": [
+   "slot",
+   "memory"
+  ]
+ },
+ {
+  "id": "8",
+  "rang": 4,
+  "omrade": "Textil",
+  "spel": [
+   "slot",
+   "hjul"
+  ]
+ }
+]
